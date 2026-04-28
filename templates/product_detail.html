@@ -1,0 +1,193 @@
+{% extends "base.html" %}
+{% block title %}{{ product['name'] }} — RTB Foods{% endblock %}
+{% block meta_desc %}Buy {{ product['name'] }} online. {{ product['description'][:120] }}{% endblock %}
+
+{% block content %}
+
+<!-- Breadcrumb -->
+<div style="background:white; border-bottom:1px solid var(--ivory-dark); padding:0.75rem 2rem;">
+  <div style="max-width:1100px; margin:0 auto; font-size:0.82rem; color:var(--text-muted); display:flex; gap:0.5rem; align-items:center;">
+    <a href="{{ url_for('user') }}" style="color:var(--amber);">Home</a>
+    <span>›</span>
+    <a href="{{ url_for('user') }}?category={{ product['category'] }}" style="color:var(--amber);">{{ product['category'] }}</a>
+    <span>›</span>
+    <span style="color:var(--text-secondary);">{{ product['name'] }}</span>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     PRODUCT DETAIL
+═══════════════════════════════════════════ -->
+<div class="product-detail">
+
+  <!-- LEFT: Image -->
+  <div class="product-image-wrapper">
+    {% if product['image'] %}
+      <img src="{{ url_for('static', filename='uploads/' + product['image']) }}" alt="{{ product['name'] }}" />
+    {% else %}
+      <div class="product-no-img-big">
+        {% if 'chilli' in product['name']|lower or 'chili' in product['name']|lower %}🌶️
+        {% elif 'turmeric' in product['name']|lower %}💛
+        {% elif 'coriander' in product['name']|lower %}🌿
+        {% elif 'cumin' in product['name']|lower %}🟤
+        {% elif 'masala' in product['name']|lower or 'garam' in product['name']|lower %}✨
+        {% elif 'biryani' in product['name']|lower %}🍛
+        {% elif 'chicken' in product['name']|lower %}🍗
+        {% elif 'pav' in product['name']|lower %}🥪
+        {% else %}🫙{% endif %}
+      </div>
+    {% endif %}
+  </div>
+
+  <!-- RIGHT: Product Info -->
+  <div class="product-info">
+
+    <div>
+      <div class="category-tag">
+        <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M20.59 13.41l-7.17 7.17a2 2 0 01-2.83 0L2 12V2h10l8.59 8.59a2 2 0 010 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
+        {{ product['category'] }}
+      </div>
+      <h1>{{ product['name'] }}</h1>
+    </div>
+
+    <!-- Selected Price Display -->
+    <div style="display:flex; align-items:baseline; gap:0.5rem;">
+      <span class="selected-price" id="selected-price">
+        {% if variants %}₹{{ variants[0]['price'] | int }}{% else %}—{% endif %}
+      </span>
+      <span id="stock-info" style="font-size:0.82rem; font-weight:600; color:var(--green);">
+        {% if variants and variants[0]['stock'] > 0 %}In stock{% else %}Out of stock{% endif %}
+      </span>
+    </div>
+
+    <p class="product-desc">{{ product['description'] }}</p>
+
+    {% if variants %}
+    <!-- Variant Selector -->
+    <form method="POST" action="{{ url_for('add_to_cart') }}" id="cart-form">
+
+      <div class="variant-selector">
+        <h3>Select Weight / Size</h3>
+        <div class="variant-options">
+          {% for variant in variants %}
+          <input
+            type="radio"
+            class="variant-option"
+            name="variant_id"
+            id="variant-{{ variant['id'] }}"
+            value="{{ variant['id'] }}"
+            data-price="{{ variant['price'] }}"
+            data-stock="{{ variant['stock'] }}"
+            {% if loop.first %}checked{% endif %}
+            {% if variant['stock'] == 0 %}disabled{% endif %}
+          />
+          <label class="variant-label" for="variant-{{ variant['id'] }}"
+            {% if variant['stock'] == 0 %}style="opacity:0.45; cursor:not-allowed;"{% endif %}>
+            <span class="variant-size">{{ variant['size'] }}</span>
+            <span class="variant-price">₹{{ variant['price'] | int }}</span>
+            <span class="variant-stock">
+              {% if variant['stock'] == 0 %}Out of stock
+              {% elif variant['stock'] <= 5 %}{{ variant['stock'] }} left
+              {% else %}Available{% endif %}
+            </span>
+          </label>
+          {% endfor %}
+        </div>
+      </div>
+
+      <!-- Quantity + Add to Cart -->
+      <div class="add-to-cart-form" style="margin-top:1.25rem;">
+        <div class="qty-selector">
+          <button type="button" class="qty-btn" id="qty-minus">−</button>
+          <input type="number" class="qty-input" id="qty-input" name="quantity"
+            value="1" min="1" max="{{ variants[0]['stock'] }}" />
+          <button type="button" class="qty-btn" id="qty-plus">+</button>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-lg" style="flex:1;">
+          <svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 002 1.61h9.72a2 2 0 002-1.61L23 6H6"/></svg>
+          Add to Cart
+        </button>
+      </div>
+
+    </form>
+    {% else %}
+      <div style="background:var(--ivory); border:1.5px dashed rgba(193,123,36,0.3); border-radius:var(--radius-md); padding:1.25rem; text-align:center; color:var(--text-muted); font-size:0.9rem;">
+        No variants available for this product yet.
+      </div>
+    {% endif %}
+
+    <!-- Shipping & Quality Info -->
+    <div style="display:flex; flex-direction:column; gap:0.75rem; padding:1.25rem; background:var(--ivory); border-radius:var(--radius-lg); border:1px solid rgba(193,123,36,0.1);">
+      <div style="display:flex; align-items:center; gap:0.75rem; font-size:0.85rem; color:var(--text-secondary);">
+        <span style="font-size:1.3rem;">🚚</span>
+        <span><strong style="color:var(--brown);">Free delivery</strong> on orders above ₹500. Otherwise ₹60 flat.</span>
+      </div>
+      <div style="display:flex; align-items:center; gap:0.75rem; font-size:0.85rem; color:var(--text-secondary);">
+        <span style="font-size:1.3rem;">🌿</span>
+        <span><strong style="color:var(--brown);">100% Organic</strong> — no preservatives, no artificial colours.</span>
+      </div>
+      <div style="display:flex; align-items:center; gap:0.75rem; font-size:0.85rem; color:var(--text-secondary);">
+        <span style="font-size:1.3rem;">📦</span>
+        <span><strong style="color:var(--brown);">Premium packaging</strong> — airtight sealed to lock in freshness.</span>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     RELATED PRODUCTS
+═══════════════════════════════════════════ -->
+{% if related %}
+<section class="section" style="padding-top:1rem;">
+  <div class="section-header">
+    <span class="section-tag">🔗 You Might Also Like</span>
+    <h2>Related Products</h2>
+  </div>
+  <div class="products-grid" style="grid-template-columns: repeat(auto-fill, minmax(220px,1fr));">
+    {% for rel in related %}
+    <div class="product-card">
+      <div class="product-card-image">
+        {% if rel['image'] %}
+          <img src="{{ url_for('static', filename='uploads/' + rel['image']) }}" alt="{{ rel['name'] }}" loading="lazy"/>
+        {% else %}
+          <div class="product-no-image">
+            {% if 'chilli' in rel['name']|lower %}🌶️
+            {% elif 'turmeric' in rel['name']|lower %}💛
+            {% elif 'coriander' in rel['name']|lower %}🌿
+            {% elif 'cumin' in rel['name']|lower %}🟤
+            {% else %}🫙{% endif %}
+          </div>
+        {% endif %}
+        <span class="product-category-pill">{{ rel['category'] }}</span>
+      </div>
+      <div class="product-card-body">
+        <div class="product-card-name">{{ rel['name'] }}</div>
+        <div class="product-card-desc">{{ rel['description'] }}</div>
+      </div>
+      <div class="product-card-actions">
+        <a href="{{ url_for('product_detail', product_id=rel['id']) }}" class="btn btn-primary btn-sm w-full">View Product</a>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+  // Update max on variant change
+  document.querySelectorAll('.variant-option').forEach(radio => {
+    radio.addEventListener('change', function() {
+      const qtyInput = document.getElementById('qty-input');
+      if (qtyInput) qtyInput.max = this.dataset.stock;
+      if (qtyInput && parseInt(qtyInput.value) > parseInt(this.dataset.stock)) {
+        qtyInput.value = this.dataset.stock;
+      }
+    });
+  });
+</script>
+{% endblock %}

@@ -1,0 +1,144 @@
+{% extends "base.html" %}
+{% block title %}My Cart — RTB Foods{% endblock %}
+
+{% block content %}
+
+<div style="max-width:1100px; margin:2rem auto; padding:0 2rem;">
+  <div style="margin-bottom:1.5rem;">
+    <span class="section-tag">🛒 Shopping</span>
+    <h2 style="margin-top:0.4rem;">Your Cart</h2>
+  </div>
+</div>
+
+{% if items %}
+<div class="cart-layout">
+
+  <!-- LEFT: Cart Items -->
+  <div class="cart-items">
+    {% for item in items %}
+    <div class="cart-item">
+
+      <!-- Image -->
+      <div class="cart-item-image">
+        {% if item['image'] %}
+          <img src="{{ url_for('static', filename='uploads/' + item['image']) }}" alt="{{ item['name'] }}" />
+        {% else %}
+          <span class="emoji">
+            {% if 'chilli' in item['name']|lower or 'chili' in item['name']|lower %}🌶️
+            {% elif 'turmeric' in item['name']|lower %}💛
+            {% elif 'coriander' in item['name']|lower %}🌿
+            {% elif 'cumin' in item['name']|lower %}🟤
+            {% elif 'masala' in item['name']|lower %}✨
+            {% elif 'biryani' in item['name']|lower %}🍛
+            {% elif 'chicken' in item['name']|lower %}🍗
+            {% else %}🫙{% endif %}
+          </span>
+        {% endif %}
+      </div>
+
+      <!-- Info -->
+      <div class="cart-item-info">
+        <div class="cart-item-name">{{ item['name'] }}</div>
+        <div class="cart-item-variant">{{ item['size'] }} pack</div>
+        <div class="cart-item-price">₹{{ item['price'] | int }} per pack</div>
+        <div class="cart-item-subtotal" style="margin-top:0.25rem;">
+          Subtotal: <strong style="color:var(--brown);">₹{{ (item['price'] * item['quantity']) | int }}</strong>
+        </div>
+      </div>
+
+      <!-- Controls -->
+      <div class="cart-item-controls">
+        <div class="qty-controls">
+          <a href="{{ url_for('decrease_quantity', cart_id=item['id']) }}" class="qty-control-btn" title="Decrease">−</a>
+          <span class="qty-display">{{ item['quantity'] }}</span>
+          <a href="{{ url_for('increase_quantity', cart_id=item['id']) }}" class="qty-control-btn" title="Increase">+</a>
+        </div>
+        <a href="{{ url_for('remove_from_cart', cart_id=item['id']) }}" class="remove-btn"
+           onclick="return confirm('Remove this item from cart?')">
+          🗑 Remove
+        </a>
+      </div>
+
+    </div>
+    {% endfor %}
+
+    <div style="margin-top:0.75rem;">
+      <a href="{{ url_for('user') }}" style="display:inline-flex; align-items:center; gap:0.4rem; font-size:0.85rem; color:var(--amber); font-weight:600;">
+        ← Continue Shopping
+      </a>
+    </div>
+  </div>
+
+  <!-- RIGHT: Order Summary -->
+  <div class="order-summary">
+    <h3>Order Summary</h3>
+
+    <div class="summary-row">
+      <span>Subtotal ({{ items|length }} item{% if items|length != 1 %}s{% endif %})</span>
+      <span>₹{{ subtotal | int }}</span>
+    </div>
+
+    <div class="summary-row">
+      <span>Shipping</span>
+      {% if shipping == 0 %}
+        <span class="free-ship">FREE 🎉</span>
+      {% else %}
+        <span>₹{{ shipping | int }}</span>
+      {% endif %}
+    </div>
+
+    {% if shipping > 0 %}
+    <div class="free-shipping-banner">
+      Add ₹{{ (500 - subtotal) | int }} more to get <strong>FREE shipping!</strong>
+    </div>
+    {% else %}
+    <div class="free-shipping-banner">
+      🎉 You've unlocked free shipping!
+    </div>
+    {% endif %}
+
+    <div class="summary-row total">
+      <span>Total</span>
+      <span>₹{{ total | int }}</span>
+    </div>
+
+    <a href="{{ url_for('checkout') }}" class="btn btn-primary w-full btn-lg"
+       style="margin-top:1.25rem; justify-content:center;">
+      <svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M20 7H4a2 2 0 00-2 2v6a2 2 0 002 2h16a2 2 0 002-2V9a2 2 0 00-2-2z"/><path d="M16 21V5a2 2 0 00-2-2h-4a2 2 0 00-2 2v16"/></svg>
+      Proceed to Checkout
+    </a>
+
+    <div class="secure-checkout">
+      🔒 Secure &amp; encrypted checkout
+    </div>
+
+    <!-- What's in your order -->
+    <div style="margin-top:1.5rem; padding-top:1.25rem; border-top:1px solid var(--ivory-dark);">
+      <p style="font-size:0.78rem; font-weight:700; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.05em; margin-bottom:0.75rem;">Items in Order</p>
+      {% for item in items %}
+      <div style="display:flex; justify-content:space-between; font-size:0.82rem; color:var(--text-secondary); padding:0.3rem 0;">
+        <span>{{ item['name'] }} ({{ item['size'] }}) × {{ item['quantity'] }}</span>
+        <span style="font-weight:600;">₹{{ (item['price'] * item['quantity']) | int }}</span>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+
+</div>
+
+{% else %}
+<!-- Empty Cart -->
+<div style="max-width:520px; margin:3rem auto; padding:0 2rem;">
+  <div class="empty-cart">
+    <div class="cart-icon">🛒</div>
+    <h2>Your cart is empty</h2>
+    <p style="margin:0.5rem 0 2rem; color:var(--text-muted);">Looks like you haven't added any spices yet. Explore our collection!</p>
+    <a href="{{ url_for('user') }}" class="btn btn-primary btn-lg">
+      <svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/></svg>
+      Start Shopping
+    </a>
+  </div>
+</div>
+{% endif %}
+
+{% endblock %}

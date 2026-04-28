@@ -1,0 +1,401 @@
+{% extends "base.html" %}
+{% block title %}Checkout — RTB Foods{% endblock %}
+
+{% block content %}
+
+<!-- Progress Bar -->
+<div style="background:white; border-bottom:1px solid var(--ivory-dark); padding:1rem 2rem;">
+  <div style="max-width:1100px; margin:0 auto;">
+    <div style="display:flex; align-items:center; gap:0; max-width:420px; margin:0 auto;">
+      <!-- Step 1: Cart -->
+      <div style="display:flex; flex-direction:column; align-items:center; gap:0.3rem; flex:1;">
+        <div
+          style="width:34px; height:34px; border-radius:50%; background:var(--green); display:flex; align-items:center; justify-content:center; color:white; font-size:0.85rem; font-weight:700;">
+          ✓</div>
+        <span style="font-size:0.72rem; font-weight:600; color:var(--green);">Cart</span>
+      </div>
+      <div style="flex:1; height:2px; background:var(--amber); margin-bottom:1.2rem;"></div>
+      <!-- Step 2: Checkout -->
+      <div style="display:flex; flex-direction:column; align-items:center; gap:0.3rem; flex:1;">
+        <div
+          style="width:34px; height:34px; border-radius:50%; background:var(--amber); display:flex; align-items:center; justify-content:center; color:white; font-size:0.85rem; font-weight:700;">
+          2</div>
+        <span style="font-size:0.72rem; font-weight:700; color:var(--amber);">Checkout</span>
+      </div>
+      <div style="flex:1; height:2px; background:var(--ivory-dark); margin-bottom:1.2rem;"></div>
+      <!-- Step 3: Confirmation -->
+      <div style="display:flex; flex-direction:column; align-items:center; gap:0.3rem; flex:1;">
+        <div
+          style="width:34px; height:34px; border-radius:50%; background:var(--ivory-dark); display:flex; align-items:center; justify-content:center; color:var(--text-muted); font-size:0.85rem; font-weight:700;">
+          3</div>
+        <span style="font-size:0.72rem; font-weight:600; color:var(--text-muted);">Confirmed</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div style="max-width:1100px; margin:2rem auto; padding:0 2rem;">
+  <div style="margin-bottom:1.5rem;">
+    <span class="section-tag">🛍️ Checkout</span>
+    <h2 style="margin-top:0.4rem;">Complete Your Order</h2>
+  </div>
+</div>
+
+<form method="POST" action="{{ url_for('place_order') }}" id="checkout-form">
+  <input type="hidden" name="razorpay_payment_id" id="razorpay_payment_id">
+  <input type="hidden" name="razorpay_order_id" id="razorpay_order_id">
+  <input type="hidden" name="razorpay_signature" id="razorpay_signature">
+  <div
+    style="max-width:1100px; margin:0 auto; padding:0 2rem 3rem; display:grid; grid-template-columns:1fr 380px; gap:2rem; align-items:start;">
+
+    <!-- ════════════════════════════════
+       LEFT: Delivery + Payment Form
+  ════════════════════════════════ -->
+    <div style="display:flex; flex-direction:column; gap:1.5rem;">
+
+      <!-- Delivery Details -->
+      <div
+        style="background:white; border-radius:var(--radius-lg); padding:1.75rem; box-shadow:var(--shadow-sm); border:1px solid rgba(193,123,36,0.08);">
+        <h3
+          style="font-size:1rem; font-family:var(--font-body); font-weight:700; color:var(--brown); margin-bottom:1.5rem; display:flex; align-items:center; gap:0.5rem;">
+          <span
+            style="width:28px;height:28px;background:rgba(193,123,36,0.1);border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:0.85rem;">📦</span>
+          Delivery Information
+        </h3>
+
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:1rem;">
+
+          <div class="form-group">
+            <label class="form-label">Full Name *</label>
+            <input class="form-input" type="text" name="full_name" value="{{ user['username'] if user else '' }}"
+              placeholder="Your full name" required />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Phone Number *</label>
+            <input class="form-input" type="tel" name="phone"
+              value="{{ user['phone'] if user and user['phone'] else '' }}" placeholder="+91 XXXXX XXXXX" required />
+          </div>
+
+          <div class="form-group" style="grid-column:1/-1;">
+            <label class="form-label">Delivery Address *</label>
+            <textarea class="form-textarea" name="address" required style="min-height:90px;"
+              placeholder="House no., Street, Area, Landmark…">{{ user['address'] if user and user['address'] else '' }}</textarea>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">City / Town *</label>
+            <input class="form-input" type="text" name="city" placeholder="e.g. Hyderabad" required />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Pincode *</label>
+            <input class="form-input" type="text" name="pincode"
+              value="{{ user['pincode'] if user and user['pincode'] else '' }}" placeholder="6-digit pincode"
+              maxlength="6" pattern="[0-9]{6}" required />
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Payment Method -->
+      <div
+        style="background:white; border-radius:var(--radius-lg); padding:1.75rem; box-shadow:var(--shadow-sm); border:1px solid rgba(193,123,36,0.08);">
+        <h3
+          style="font-size:1rem; font-family:var(--font-body); font-weight:700; color:var(--brown); margin-bottom:1.5rem; display:flex; align-items:center; gap:0.5rem;">
+          <span
+            style="width:28px;height:28px;background:rgba(193,123,36,0.1);border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:0.85rem;">💳</span>
+          Payment Method
+        </h3>
+
+        <div style="display:flex; flex-direction:column; gap:0.75rem;">
+
+          <!-- COD -->
+          <label
+            style="display:flex; align-items:center; gap:1rem; padding:1rem 1.25rem; border:2px solid var(--amber); border-radius:var(--radius-md); cursor:pointer; background:rgba(193,123,36,0.04); transition:var(--transition);"
+            id="pay-cod-label">
+            <input type="radio" name="payment_method" value="COD" checked
+              style="accent-color:var(--amber); width:18px; height:18px;" onchange="updatePayLabel()" id="pay-cod" />
+            <div style="font-size:1.8rem; flex-shrink:0;">🏷️</div>
+            <div>
+              <div style="font-weight:700; color:var(--brown); font-size:0.95rem;">Cash on Delivery</div>
+              <div style="font-size:0.78rem; color:var(--text-muted);">Pay when your order arrives at your door</div>
+            </div>
+            <span style="margin-left:auto;" class="badge badge-green">Available</span>
+          </label>
+
+          <!-- UPI -->
+          <label
+            style="display:flex; align-items:center; gap:1rem; padding:1rem 1.25rem; border:2px solid rgba(193,123,36,0.2); border-radius:var(--radius-md); cursor:pointer; transition:var(--transition);"
+            id="pay-upi-label">
+            <input type="radio" name="payment_method" value="UPI"
+              style="accent-color:var(--amber); width:18px; height:18px;" onchange="updatePayLabel()" id="pay-upi" />
+            <div style="font-size:1.8rem; flex-shrink:0;">📱</div>
+            <div>
+              <div style="font-weight:700; color:var(--brown); font-size:0.95rem;">UPI / QR Code</div>
+              <div style="font-size:0.78rem; color:var(--text-muted);">Pay via Google Pay, PhonePe, Paytm, BHIM</div>
+            </div>
+            <span style="margin-left:auto;" class="badge badge-gold">Available</span>
+          </label>
+
+          <!-- Net Banking -->
+          <label
+            style="display:flex; align-items:center; gap:1rem; padding:1rem 1.25rem; border:2px solid rgba(193,123,36,0.2); border-radius:var(--radius-md); cursor:pointer; transition:var(--transition);"
+            id="pay-nb-label">
+            <input type="radio" name="payment_method" value="Net Banking"
+              style="accent-color:var(--amber); width:18px; height:18px;" onchange="updatePayLabel()" id="pay-nb" />
+            <div style="font-size:1.8rem; flex-shrink:0;">🏦</div>
+            <div>
+              <div style="font-weight:700; color:var(--brown); font-size:0.95rem;">Net Banking</div>
+              <div style="font-size:0.78rem; color:var(--text-muted);">Pay directly from your bank account</div>
+            </div>
+            <span style="margin-left:auto;" class="badge badge-gold">Available</span>
+          </label>
+
+        </div>
+      </div>
+
+      <!-- Special Instructions -->
+      <div
+        style="background:white; border-radius:var(--radius-lg); padding:1.75rem; box-shadow:var(--shadow-sm); border:1px solid rgba(193,123,36,0.08);">
+        <h3
+          style="font-size:1rem; font-family:var(--font-body); font-weight:700; color:var(--brown); margin-bottom:1rem; display:flex; align-items:center; gap:0.5rem;">
+          <span
+            style="width:28px;height:28px;background:rgba(193,123,36,0.1);border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:0.85rem;">📝</span>
+          Special Instructions (Optional)
+        </h3>
+        <textarea class="form-textarea" name="instructions"
+          placeholder="Any delivery instructions, landmark details, preferred delivery time…"
+          style="min-height:70px;"></textarea>
+      </div>
+
+    </div>
+
+    <!-- ════════════════════════════════
+       RIGHT: Order Summary
+  ════════════════════════════════ -->
+    <div>
+      <div
+        style="background:white; border-radius:var(--radius-lg); padding:1.5rem; box-shadow:var(--shadow-md); position:sticky; top:calc(var(--nav-height) + 1.5rem); border:1px solid rgba(193,123,36,0.1);">
+
+        <h3
+          style="font-size:1rem; font-weight:700; color:var(--brown); margin-bottom:1.25rem; padding-bottom:1rem; border-bottom:1px solid var(--ivory-dark);">
+          🧾 Order Summary
+        </h3>
+
+        <!-- Items -->
+        <div
+          style="display:flex; flex-direction:column; gap:0.75rem; margin-bottom:1.25rem; max-height:300px; overflow-y:auto; padding-right:4px;">
+          {% for item in items %}
+          <div style="display:flex; gap:0.85rem; align-items:center;">
+            <div
+              style="width:46px;height:46px;border-radius:var(--radius-sm);background:linear-gradient(135deg,var(--ivory-dark),var(--gold-pale));display:flex;align-items:center;justify-content:center;font-size:1.3rem;flex-shrink:0;overflow:hidden;">
+              {% if item['image'] %}
+              <img src="{{ url_for('static', filename='uploads/' + item['image']) }}"
+                style="width:100%;height:100%;object-fit:cover;" />
+              {% else %}
+              {% if 'chilli' in item['name']|lower or 'chili' in item['name']|lower %}🌶️
+              {% elif 'turmeric' in item['name']|lower %}💛
+              {% elif 'coriander' in item['name']|lower %}🌿
+              {% elif 'cumin' in item['name']|lower %}🟤
+              {% elif 'masala' in item['name']|lower %}✨
+              {% elif 'biryani' in item['name']|lower %}🍛
+              {% elif 'chicken' in item['name']|lower %}🍗
+              {% else %}🫙{% endif %}
+              {% endif %}
+            </div>
+            <div style="flex:1; min-width:0;">
+              <div
+                style="font-weight:600; font-size:0.85rem; color:var(--brown); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
+                {{ item['name'] }}</div>
+              <div style="font-size:0.75rem; color:var(--text-muted);">{{ item['size'] }} × {{ item['quantity'] }}</div>
+            </div>
+            <div style="font-weight:700; font-size:0.9rem; color:var(--amber); flex-shrink:0;">
+              ₹{{ (item['price'] * item['quantity']) | int }}
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+
+        <div
+          style="border-top:1px solid var(--ivory-dark); padding-top:1rem; display:flex; flex-direction:column; gap:0.5rem;">
+          <div style="display:flex; justify-content:space-between; font-size:0.88rem; color:var(--text-secondary);">
+            <span>Subtotal ({{ items|length }} item{% if items|length != 1 %}s{% endif %})</span>
+            <span>₹{{ subtotal | int }}</span>
+          </div>
+          <div style="display:flex; justify-content:space-between; font-size:0.88rem; color:var(--text-secondary);">
+            <span>Shipping</span>
+            {% if shipping == 0 %}
+            <span style="color:var(--green); font-weight:600;">FREE 🎉</span>
+            {% else %}
+            <span>₹{{ shipping | int }}</span>
+            {% endif %}
+          </div>
+          {% if shipping > 0 %}
+          <div
+            style="background:rgba(74,124,89,0.08); border:1px dashed rgba(74,124,89,0.3); border-radius:var(--radius-sm); padding:0.5rem 0.75rem; font-size:0.75rem; color:var(--green); font-weight:500; text-align:center;">
+            Add ₹{{ (500 - subtotal) | int }} more for FREE shipping
+          </div>
+          {% endif %}
+          <div
+            style="display:flex; justify-content:space-between; align-items:center; border-top:2px solid var(--ivory-dark); margin-top:0.5rem; padding-top:0.75rem; font-size:1.1rem; font-weight:800; color:var(--brown);">
+            <span>Total</span>
+            <span style="color:var(--amber);">₹{{ total | int }}</span>
+          </div>
+        </div>
+
+        <!-- Place Order Button -->
+        <button type="submit" class="btn btn-primary w-full btn-lg" style="margin-top:1.25rem; justify-content:center;"
+          id="place-order-btn">
+          <svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path d="M22 11.08V12a10 10 0 11-5.93-9.14" />
+            <polyline points="22 4 12 14.01 9 11.01" />
+          </svg>
+          Place Order · ₹{{ total | int }}
+        </button>
+
+        <div style="display:flex; flex-direction:column; gap:0.5rem; margin-top:1rem;">
+          <div
+            style="display:flex; align-items:center; justify-content:center; gap:0.4rem; font-size:0.75rem; color:var(--text-muted);">
+            🔒 Secure &amp; encrypted checkout
+          </div>
+          <div
+            style="display:flex; align-items:center; justify-content:center; gap:0.4rem; font-size:0.75rem; color:var(--text-muted);">
+            🚚 Estimated delivery: 3–5 business days
+          </div>
+        </div>
+
+        <a href="{{ url_for('view_cart') }}"
+          style="display:flex; align-items:center; justify-content:center; gap:0.4rem; font-size:0.82rem; color:var(--text-muted); margin-top:1rem; transition:color 0.2s;">
+          ← Back to Cart
+        </a>
+
+      </div>
+    </div>
+
+  </div>
+</form>
+
+{% endblock %}
+
+{% block scripts %}
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+<script>
+  function updatePayLabel() {
+    const labels = {
+      'pay-cod': 'pay-cod-label',
+      'pay-upi': 'pay-upi-label',
+      'pay-nb': 'pay-nb-label',
+    };
+    Object.entries(labels).forEach(([inputId, labelId]) => {
+      const input = document.getElementById(inputId);
+      const label = document.getElementById(labelId);
+      if (input && label) {
+        if (input.checked) {
+          label.style.borderColor = 'var(--amber)';
+          label.style.background = 'rgba(193,123,36,0.04)';
+        } else {
+          label.style.borderColor = 'rgba(193,123,36,0.2)';
+          label.style.background = 'transparent';
+        }
+      }
+    });
+  }
+
+  // Responsive grid for checkout form
+  function setCheckoutGrid() {
+    const grid = document.querySelector('[style*="grid-template-columns:1fr 380px"]');
+    if (!grid) return;
+    if (window.innerWidth < 900) {
+      grid.style.gridTemplateColumns = '1fr';
+    } else {
+      grid.style.gridTemplateColumns = '1fr 380px';
+    }
+  }
+  setCheckoutGrid();
+  window.addEventListener('resize', setCheckoutGrid);
+
+  // Loading state on submit
+  document.getElementById('checkout-form').addEventListener('submit', function (e) {
+    const paymentMethod = document.querySelector('input[name="payment_method"]:checked').value;
+    const btn = document.getElementById('place-order-btn');
+
+    // If it's a pre-paid order and razorpay data isn't set yet
+    if ((paymentMethod === 'UPI' || paymentMethod === 'Net Banking') && !document.getElementById('razorpay_payment_id').value) {
+      e.preventDefault();
+
+      btn.innerHTML = '<span style="display:inline-block;animation:spin 1s linear infinite;">⏳</span> Initializing Payment…';
+      btn.disabled = true;
+
+      fetch('/create_razorpay_order', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ amount: {{ total | int }}
+  })
+      })
+      .then(res => res.json())
+    .then(data => {
+      var options = {
+        "key": data.key,
+        "amount": data.amount,
+        "currency": "INR",
+        "name": "RTB Foods",
+        "description": "Secure Checkout",
+        "order_id": data.razorpay_order_id,
+        "handler": function (response) {
+          document.getElementById('razorpay_payment_id').value = response.razorpay_payment_id;
+          document.getElementById('razorpay_order_id').value = response.razorpay_order_id;
+          document.getElementById('razorpay_signature').value = response.razorpay_signature;
+          btn.innerHTML = '<span style="display:inline-block;animation:spin 1s linear infinite;">⏳</span> Verifying Payment…';
+          document.getElementById('checkout-form').submit();
+        },
+        "prefill": {
+          "name": document.querySelector('input[name="full_name"]').value,
+          "contact": document.querySelector('input[name="phone"]').value
+        },
+        "theme": { "color": "#C17B24" },
+        "modal": {
+          "ondismiss": function () {
+            btn.innerHTML = `
+                 <svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                   <path d="M22 11.08V12a10 10 0 11-5.93-9.14" />
+                   <polyline points="22 4 12 14.01 9 11.01" />
+                 </svg>
+                 Place Order · ₹{{ total | int }}`;
+            btn.disabled = false;
+          }
+        }
+      };
+      var rzp1 = new Razorpay(options);
+      rzp1.open();
+    })
+    .catch(err => {
+      console.error(err);
+      alert("Failed to initialize payment. Please try again.");
+      btn.innerHTML = `
+           <svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+             <path d="M22 11.08V12a10 10 0 11-5.93-9.14" />
+             <polyline points="22 4 12 14.01 9 11.01" />
+           </svg>
+           Place Order · ₹{{ total | int }}`;
+      btn.disabled = false;
+    });
+      
+    } else {
+    btn.innerHTML = '<span style="display:inline-block;animation:spin 1s linear infinite;">⏳</span> Placing Order…';
+    btn.disabled = true;
+  }
+  });
+</script>
+<style>
+  @keyframes spin {
+    from {
+      transform: rotate(0deg)
+    }
+
+    to {
+      transform: rotate(360deg)
+    }
+  }
+</style>
+{% endblock %}

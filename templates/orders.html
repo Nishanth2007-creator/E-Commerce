@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+{% block title %}My Orders — RTB Foods{% endblock %}
+
+{% block content %}
+
+<div class="orders-page">
+  <div style="margin-bottom:2rem; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:1rem;">
+    <div>
+      <span class="section-tag">📦 Order History</span>
+      <h2 style="margin-top:0.4rem;">My Orders</h2>
+    </div>
+    <a href="{{ url_for('user') }}" class="btn btn-outline">
+      <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg>
+      Continue Shopping
+    </a>
+  </div>
+
+  {% if order_details %}
+    {% for detail in order_details %}
+    {% set order = detail.order %}
+    {% set items = detail['items'] %}
+    <div class="order-card">
+
+      <!-- Order Header -->
+      <div class="order-card-header">
+        <div>
+          <div class="order-id">Order #{{ order['id'] }}</div>
+          <div class="order-date">
+            <svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" style="vertical-align:middle;"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+            {{ order['created_at'][:16] if order['created_at'] else 'N/A' }}
+          </div>
+          {% if order['delivery_address'] %}
+          <div style="font-size:0.78rem; color:var(--text-muted); margin-top:0.35rem; display:flex; align-items:flex-start; gap:0.35rem;">
+            <span>📍</span>
+            <span style="white-space:pre-line;">{{ order['delivery_address'] }}</span>
+          </div>
+          {% endif %}
+          {% if order['payment_method'] %}
+          <div style="font-size:0.78rem; color:var(--text-muted); margin-top:0.25rem;">
+            💳 {{ order['payment_method'] }}
+          </div>
+          {% endif %}
+        </div>
+        <div style="display:flex; align-items:center; gap:1rem; flex-wrap:wrap;">
+          <span class="badge
+            {% if order['status'] == 'Delivered' %}badge-delivered
+            {% elif order['status'] == 'Processing' %}badge-processing
+            {% elif order['status'] == 'Cancelled' %}badge-red
+            {% else %}badge-pending{% endif %}">
+            {% if order['status'] == 'Delivered' %}✅
+            {% elif order['status'] == 'Processing' %}⚙️
+            {% elif order['status'] == 'Cancelled' %}❌
+            {% else %}⏳{% endif %}
+            {{ order['status'] }}
+          </span>
+          <span style="font-weight:700; color:var(--brown); font-size:1rem;">₹{{ order['total_price'] | int }}</span>
+        </div>
+      </div>
+
+      <!-- Order Items -->
+      <div class="order-items-list">
+        {% for item in items %}
+        <div class="order-item-row">
+          <div class="order-item-img">
+            {% if item['image'] %}
+              <img src="{{ url_for('static', filename='uploads/' + item['image']) }}" alt="{{ item['name'] }}" />
+            {% else %}
+              {% if 'chilli' in item['name']|lower or 'chili' in item['name']|lower %}🌶️
+              {% elif 'turmeric' in item['name']|lower %}💛
+              {% elif 'coriander' in item['name']|lower %}🌿
+              {% elif 'cumin' in item['name']|lower %}🟤
+              {% elif 'masala' in item['name']|lower %}✨
+              {% elif 'biryani' in item['name']|lower %}🍛
+              {% elif 'chicken' in item['name']|lower %}🍗
+              {% else %}🫙{% endif %}
+            {% endif %}
+          </div>
+          <div class="order-item-details">
+            <div class="order-item-name">{{ item['name'] }}</div>
+            <div class="order-item-meta">{{ item['size'] }} × {{ item['quantity'] }}</div>
+          </div>
+          <div class="order-item-price">₹{{ (item['price'] * item['quantity']) | int }}</div>
+        </div>
+        {% endfor %}
+      </div>
+
+      <!-- Order Footer -->
+      <div class="order-card-footer">
+        <div style="font-size:0.82rem; color:var(--text-muted);">
+          {{ items|length }} item{% if items|length != 1 %}s{% endif %}
+        </div>
+        <div class="order-total">Total: ₹{{ order['total_price'] | int }}</div>
+      </div>
+
+    </div>
+    {% endfor %}
+
+  {% else %}
+    <!-- Empty Orders State -->
+    <div style="text-align:center; padding:4rem 2rem; background:white; border-radius:var(--radius-xl); box-shadow:var(--shadow-sm);">
+      <div style="font-size:5rem; margin-bottom:1rem; opacity:0.25;">📦</div>
+      <h2 style="margin-bottom:0.5rem;">No orders yet</h2>
+      <p style="color:var(--text-muted); margin-bottom:2rem;">You haven't placed any orders. Start exploring our spice collection!</p>
+      <a href="{{ url_for('user') }}" class="btn btn-primary btn-lg">
+        <svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg>
+        Shop Now
+      </a>
+    </div>
+  {% endif %}
+</div>
+
+{% endblock %}

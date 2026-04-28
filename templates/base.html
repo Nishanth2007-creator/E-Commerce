@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}RTB Foods — Daily Fresh, 100% Organics{% endblock %}</title>
+  <meta name="description" content="{% block meta_desc %}RTB Foods offers premium quality dry condiment powders and spice blends. Freshly ground, 100% organic.{% endblock %}" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+  <link rel="icon" type="image/png" href="{{ url_for('static', filename='logo.png') }}" />
+</head>
+<body>
+
+  <!-- NAVBAR -->
+  <nav class="navbar">
+    <div class="nav-inner">
+      <a href="{{ url_for('user') }}" class="nav-logo">
+        <img src="{{ url_for('static', filename='logo.png') }}" alt="RTB Foods Logo" />
+      </a>
+
+      <ul class="nav-links" id="nav-links">
+        <li><a href="{{ url_for('user') }}" class="{% if request.endpoint == 'user' %}active{% endif %}">
+          <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+          Home
+        </a></li>
+        <li><a href="{{ url_for('user') }}#shop">
+          <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg>
+          Shop
+        </a></li>
+        <li><a href="{{ url_for('orders') }}" class="{% if request.endpoint == 'orders' %}active{% endif %}">
+          <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+          My Orders
+        </a></li>
+      </ul>
+
+      <div class="nav-actions">
+        <span style="font-size:0.82rem; color:var(--text-muted); font-weight:500;">
+          Hi, {{ session.get('username', 'Guest') }} 👋
+        </span>
+        <a href="{{ url_for('view_cart') }}" class="cart-btn">
+          <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 002 1.61h9.72a2 2 0 002-1.61L23 6H6"/></svg>
+          Cart
+          <span class="cart-badge">{{ cart_count if cart_count is defined else 0 }}</span>
+        </a>
+        <a href="{{ url_for('logout') }}" class="logout-btn">Logout</a>
+        <button class="hamburger" id="hamburger" aria-label="Menu">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- FLASH MESSAGES -->
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      <div class="flash-container">
+        {% for category, message in messages %}
+          <div class="flash {{ category }}">
+            {% if category == 'success' %}✅{% elif category == 'error' %}❌{% elif category == 'info' %}ℹ️{% else %}⚠️{% endif %}
+            <span>{{ message }}</span>
+            <button class="flash-close" aria-label="Close">✕</button>
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  {% endwith %}
+
+  <!-- PAGE CONTENT -->
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <img src="{{ url_for('static', filename='logo.png') }}" alt="RTB Foods" />
+        <p>Daily fresh, 100% organic spice powders and condiment blends — crafted with tradition and delivered to your kitchen.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Shop</h4>
+        <ul>
+          <li><a href="{{ url_for('user') }}">All Products</a></li>
+          <li><a href="{{ url_for('user') }}?category=Single+Spices">Single Spices</a></li>
+          <li><a href="{{ url_for('user') }}?category=Blended+Spices">Blended Masalas</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Account</h4>
+        <ul>
+          <li><a href="{{ url_for('orders') }}">My Orders</a></li>
+          <li><a href="{{ url_for('view_cart') }}">Cart</a></li>
+          <li><a href="{{ url_for('logout') }}">Logout</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Contact</h4>
+        <ul>
+          <li class="footer-contact-item">📧 <a href="mailto:hello@rtbfoods.com">hello@rtbfoods.com</a></li>
+          <li class="footer-contact-item">📞 <a href="tel:+911234567890">+91 12345 67890</a></li>
+          <li class="footer-contact-item">📍 <span>Hyderabad, India</span></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>© 2024 RTB Foods. All rights reserved. &nbsp;|&nbsp; Daily Fresh &nbsp;·&nbsp; 100% Organics</p>
+    </div>
+  </footer>
+
+  <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

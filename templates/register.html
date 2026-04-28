@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Create Account — RTB Foods</title>
+  <meta name="description" content="Register for an RTB Foods account to start shopping premium organic spice powders." />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+  <link rel="icon" type="image/png" href="{{ url_for('static', filename='logo.png') }}" />
+</head>
+<body>
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      <div class="flash-container">
+        {% for category, message in messages %}
+          <div class="flash {{ category }}">
+            {% if category == 'success' %}✅{% elif category == 'error' %}❌{% else %}ℹ️{% endif %}
+            <span>{{ message }}</span>
+            <button class="flash-close">✕</button>
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  {% endwith %}
+
+  <div class="auth-page">
+
+    <!-- LEFT: Brand Panel -->
+    <div class="auth-brand">
+      <img src="{{ url_for('static', filename='logo.png') }}" alt="RTB Foods" class="auth-brand-logo" />
+      <div class="auth-brand-tagline">
+        <h2>Join RTB Foods</h2>
+        <p>Create your free account and get access to our full range of handcrafted spice powders, exclusive deals, and fast doorstep delivery.</p>
+      </div>
+      <div class="auth-brand-spices">
+        <div class="auth-spice"><span>🎁</span><span>Offers</span></div>
+        <div class="auth-spice"><span>📦</span><span>Track Orders</span></div>
+        <div class="auth-spice"><span>⚡</span><span>Fast</span></div>
+        <div class="auth-spice"><span>🔒</span><span>Secure</span></div>
+      </div>
+    </div>
+
+    <!-- RIGHT: Register Form -->
+    <div class="auth-form-panel">
+      <div class="auth-form-header">
+        <h1>Create Account</h1>
+        <p>Fill in your details below — it only takes a minute!</p>
+      </div>
+
+      <form method="POST" action="{{ url_for('register') }}" class="auth-form" id="register-form">
+
+        <div class="form-grid">
+          <div class="form-group">
+            <label class="form-label" for="username">Username *</label>
+            <input class="form-input" type="text" id="username" name="username"
+              placeholder="Choose a username" required autocomplete="username" />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="email">Email Address *</label>
+            <input class="form-input" type="email" id="email" name="email"
+              placeholder="you@example.com" required autocomplete="email" />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="password">Password *</label>
+          <div style="position:relative;">
+            <input class="form-input" type="password" id="password" name="password"
+              placeholder="Create a strong password" required autocomplete="new-password"
+              style="padding-right: 3rem;" minlength="6" />
+            <button type="button" id="toggle-password" style="
+              position:absolute; right:1rem; top:50%; transform:translateY(-50%);
+              background:none; border:none; cursor:pointer; color:var(--text-muted);
+              font-size:1.1rem; padding:0; line-height:1;" aria-label="Show password">👁</button>
+          </div>
+          <span style="font-size:0.75rem; color:var(--text-muted);">Minimum 6 characters</span>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="confirm_password">Confirm Password *</label>
+          <div style="position:relative;">
+            <input class="form-input" type="password" id="confirm_password" name="confirm_password"
+              placeholder="Re-enter your password" required autocomplete="new-password"
+              style="padding-right: 3rem;" minlength="6" />
+            <button type="button" id="toggle-confirm" style="
+              position:absolute; right:1rem; top:50%; transform:translateY(-50%);
+              background:none; border:none; cursor:pointer; color:var(--text-muted);
+              font-size:1.1rem; padding:0; line-height:1;" aria-label="Show password">👁</button>
+          </div>
+          <span id="pwd-match-msg" style="font-size:0.75rem;"></span>
+        </div>
+
+        <div class="divider"></div>
+        <p style="font-size:0.82rem; font-weight:600; color:var(--text-secondary); margin-bottom:-0.25rem;">
+          📬 Delivery Information
+        </p>
+
+        <div class="form-grid">
+          <div class="form-group">
+            <label class="form-label" for="phone">Phone Number *</label>
+            <input class="form-input" type="tel" id="phone" name="phone"
+              placeholder="+91 XXXXX XXXXX" required autocomplete="tel" />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="alt_phone">Alternative Phone</label>
+            <input class="form-input" type="tel" id="alt_phone" name="alt_phone"
+              placeholder="Optional" autocomplete="tel" />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="address">Delivery Address *</label>
+          <textarea class="form-textarea" id="address" name="address"
+            placeholder="House no., Street, Area, City..." required
+            style="min-height:80px;"></textarea>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="pincode">Pincode *</label>
+          <input class="form-input" type="text" id="pincode" name="pincode"
+            placeholder="6-digit pincode" required pattern="[0-9]{6}"
+            maxlength="6" style="max-width:200px;" />
+        </div>
+
+        <button type="submit" class="btn btn-primary w-full" style="margin-top:0.75rem; padding:0.85rem;">
+          <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 00-4-4H6a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg>
+          Create My Account
+        </button>
+
+        <div class="auth-footer">
+          Already have an account? <a href="{{ url_for('login') }}">Sign in →</a>
+        </div>
+
+      </form>
+    </div>
+  </div>
+
+  <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+  <script>
+    // Toggle password visibility
+    function setupToggle(btnId, inputId) {
+      const btn = document.getElementById(btnId);
+      const inp = document.getElementById(inputId);
+      if (btn && inp) {
+        btn.addEventListener('click', () => {
+          inp.type = inp.type === 'password' ? 'text' : 'password';
+          btn.textContent = inp.type === 'password' ? '👁' : '🙈';
+        });
+      }
+    }
+    setupToggle('toggle-password', 'password');
+    setupToggle('toggle-confirm',  'confirm_password');
+
+    // Live password match indicator
+    const pwd     = document.getElementById('password');
+    const confirm = document.getElementById('confirm_password');
+    const msg     = document.getElementById('pwd-match-msg');
+
+    function checkMatch() {
+      if (!confirm.value) { msg.textContent = ''; return; }
+      if (pwd.value === confirm.value) {
+        msg.textContent = '✅ Passwords match';
+        msg.style.color = 'var(--green)';
+      } else {
+        msg.textContent = '❌ Passwords do not match';
+        msg.style.color = 'var(--red)';
+      }
+    }
+
+    if (pwd && confirm) {
+      pwd.addEventListener('input', checkMatch);
+      confirm.addEventListener('input', checkMatch);
+    }
+
+    // Block submit if passwords don't match
+    document.getElementById('register-form').addEventListener('submit', function(e) {
+      if (pwd && confirm && pwd.value !== confirm.value) {
+        e.preventDefault();
+        msg.textContent = '❌ Passwords do not match';
+        msg.style.color = 'var(--red)';
+        confirm.focus();
+      }
+    });
+  </script>
+</body>
+</html>

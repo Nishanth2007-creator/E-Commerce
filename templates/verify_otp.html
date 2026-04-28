@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Verify OTP — RTB Foods</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+  <link rel="icon" type="image/png" href="{{ url_for('static', filename='logo.png') }}" />
+</head>
+<body>
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      <div class="flash-container">
+        {% for category, message in messages %}
+          <div class="flash {{ category }}">
+            {% if category == 'success' %}✅{% elif category == 'error' %}❌{% elif category == 'info' %}📩{% else %}⚠️{% endif %}
+            <span>{{ message }}</span>
+            <button class="flash-close">✕</button>
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  {% endwith %}
+
+  <div class="auth-page">
+
+    <!-- LEFT: Brand Panel -->
+    <div class="auth-brand">
+      <img src="{{ url_for('static', filename='logo.png') }}" alt="RTB Foods" class="auth-brand-logo" />
+      <div class="auth-brand-tagline">
+        <h2>Almost There!</h2>
+        <p>We've sent a 6-digit OTP to your email address and your registered mobile number. Enter both to verify your account.</p>
+      </div>
+      <div class="auth-brand-spices" style="flex-direction:column; gap:1rem; align-items:flex-start; margin-top:2rem;">
+        <div style="display:flex; align-items:center; gap:0.75rem; font-size:0.85rem; color:rgba(255,248,238,0.75);">
+          <span style="font-size:1.5rem;">📧</span>
+          <span>Email OTP sent to your inbox</span>
+        </div>
+        <div style="display:flex; align-items:center; gap:0.75rem; font-size:0.85rem; color:rgba(255,248,238,0.75);">
+          <span style="font-size:1.5rem;">📱</span>
+          <span>Phone OTP sent to your mobile</span>
+        </div>
+        <div style="display:flex; align-items:center; gap:0.75rem; font-size:0.85rem; color:rgba(255,248,238,0.75);">
+          <span style="font-size:1.5rem;">⏱️</span>
+          <span>OTPs expire in 10 minutes</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT: OTP Form -->
+    <div class="auth-form-panel">
+      <div class="auth-form-header">
+        <h1>Verify Your Account</h1>
+        <p>Enter the 6-digit OTPs sent to your email and phone number.</p>
+      </div>
+
+      <form method="POST" action="{{ url_for('verify_otp') }}" class="auth-form">
+
+        <!-- Email OTP -->
+        <div class="form-group">
+          <label class="form-label" for="email_otp">
+            📧 Email OTP
+          </label>
+          <input
+            class="form-input otp-input"
+            type="text"
+            id="email_otp"
+            name="email_otp"
+            placeholder="Enter 6-digit email OTP"
+            maxlength="6"
+            pattern="[0-9]{6}"
+            required
+            autocomplete="one-time-code"
+            inputmode="numeric"
+            style="font-size:1.5rem; letter-spacing:0.4rem; text-align:center; font-weight:700;"
+          />
+          <span style="font-size:0.75rem; color:var(--text-muted);">Check your inbox (and spam folder)</span>
+        </div>
+
+        <!-- Phone OTP -->
+        <div class="form-group" style="margin-top:0.5rem;">
+          <label class="form-label" for="phone_otp">
+            📱 Phone OTP
+          </label>
+          <input
+            class="form-input otp-input"
+            type="text"
+            id="phone_otp"
+            name="phone_otp"
+            placeholder="Enter 6-digit phone OTP"
+            maxlength="6"
+            pattern="[0-9]{6}"
+            required
+            autocomplete="one-time-code"
+            inputmode="numeric"
+            style="font-size:1.5rem; letter-spacing:0.4rem; text-align:center; font-weight:700;"
+          />
+          <span style="font-size:0.75rem; color:var(--text-muted);">Sent to your registered mobile number</span>
+        </div>
+
+        <!-- Timer -->
+        <div style="display:flex; align-items:center; justify-content:center; gap:0.4rem;
+                    font-size:0.85rem; color:var(--text-muted); padding:0.5rem 0;">
+          <span>⏱️</span>
+          <span>OTP expires in</span>
+          <span id="countdown" style="font-weight:700; color:var(--amber);">10:00</span>
+        </div>
+
+        <button type="submit" class="btn btn-primary w-full" style="padding:0.85rem;">
+          <svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+          Verify & Create Account
+        </button>
+
+      </form>
+
+      <div style="text-align:center; margin-top:1.5rem;">
+        <p style="font-size:0.85rem; color:var(--text-muted);">
+          Didn't receive the OTPs?
+          <a href="{{ url_for('resend_otp') }}" style="color:var(--amber); font-weight:600;">Resend OTPs →</a>
+        </p>
+        <p style="font-size:0.85rem; color:var(--text-muted); margin-top:0.5rem;">
+          <a href="{{ url_for('register') }}" style="color:var(--text-muted);">← Back to Registration</a>
+        </p>
+      </div>
+
+    </div>
+  </div>
+
+  <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+  <script>
+    // Auto-advance focus from email OTP to phone OTP
+    const emailOtp = document.getElementById('email_otp');
+    const phoneOtp = document.getElementById('phone_otp');
+
+    emailOtp.addEventListener('input', function () {
+      this.value = this.value.replace(/\D/g, '');
+      if (this.value.length === 6) phoneOtp.focus();
+    });
+
+    phoneOtp.addEventListener('input', function () {
+      this.value = this.value.replace(/\D/g, '');
+    });
+
+    // Countdown timer (10 minutes)
+    let total = 10 * 60;
+    const countEl = document.getElementById('countdown');
+    const timer = setInterval(() => {
+      total--;
+      if (total <= 0) {
+        clearInterval(timer);
+        countEl.textContent = 'Expired';
+        countEl.style.color = 'var(--red)';
+      } else {
+        const m = String(Math.floor(total / 60)).padStart(2, '0');
+        const s = String(total % 60).padStart(2, '0');
+        countEl.textContent = `${m}:${s}`;
+        if (total <= 60) countEl.style.color = 'var(--red)';
+      }
+    }, 1000);
+  </script>
+</body>
+</html>
